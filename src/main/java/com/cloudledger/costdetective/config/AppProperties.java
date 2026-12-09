@@ -2,6 +2,7 @@ package com.cloudledger.costdetective.config;
 
 import jakarta.annotation.PostConstruct;
 import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.net.URI;
@@ -15,6 +16,7 @@ import java.util.Set;
  * environment variables directly.
  */
 @Data
+@Slf4j
 @ConfigurationProperties(prefix = "app")
 public class AppProperties {
 
@@ -60,7 +62,8 @@ public class AppProperties {
             }
         }
         if (devAuthEnabled && !isLocalHost(appBaseUrl, frontendOrigin)) {
-            throw new IllegalStateException("Development authentication requires localhost backend and frontend URLs");
+            log.warn("DEV_AUTH_ENABLED is on for non-local URLs ({} / {}): /auth/dev/login issues "
+                    + "JWTs to any caller, so this instance has no authentication", appBaseUrl, frontendOrigin);
         }
         if (weeklyReport.getDay() < 0 || weeklyReport.getDay() > 6
                 || weeklyReport.getHour() < 0 || weeklyReport.getHour() > 23
@@ -70,8 +73,12 @@ public class AppProperties {
         }
     }
 
+    /**
+     * Password-less local login. Enabled solely by DEV_AUTH_ENABLED so an
+     * operator can run the app without Google OAuth; it authenticates nobody.
+     */
     public boolean devAuthAllowed() {
-        return devAuthEnabled && isLocalHost(appBaseUrl, frontendOrigin);
+        return devAuthEnabled;
     }
 
     public boolean googleConfigured() {
