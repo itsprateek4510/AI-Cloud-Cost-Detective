@@ -1,0 +1,35 @@
+databases:
+  - name: cost-detective-db
+    plan: free
+    region: oregon
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: cost-detective-api
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      # Render hands over a postgres:// connection string; the app converts it
+      # to a JDBC URL at startup (DatabaseUrlEnvironmentPostProcessor).
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cost-detective-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      # APP_BASE_URL falls back to RENDER_EXTERNAL_URL, so no manual edit here.
+      - key: FRONTEND_ORIGIN
+        value: https://ai-cloud-cost-detective.vercel.app
+      # Password-less local login. Required for the dashboard to have a login on
+      # a public instance: anyone who finds the URL can obtain a token.
+      - key: DEV_AUTH_ENABLED
+        value: "true"
+      - key: AWS_REGION
+        value: us-east-1
+      - key: JAVA_OPTS
+        value: -XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k
