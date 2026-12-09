@@ -1,0 +1,101 @@
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: cost-detective
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  datasource:
+    url: ${JDBC_DATABASE_URL:jdbc:postgresql://localhost:5432/cost_detective}
+    username: ${DATABASE_USER:cost_detective}
+    password: ${DATABASE_PASSWORD:cost_detective}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      minimum-idle: 2
+      connection-timeout: 5000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+        query.in_clause_parameter_padding: true
+        order_inserts: true
+        order_updates: true
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
+    locations: classpath:db/migration
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    deserialization:
+      fail-on-unknown-properties: true
+  servlet:
+    multipart:
+      enabled: false
+  mvc:
+    problemdetails:
+      enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    mail:
+      enabled: false
+
+springdoc:
+  swagger-ui:
+    path: /docs
+    disable-with-active-profiles: dev
+
+app:
+  jwt-secret: ${JWT_SECRET:}
+  google-client-id: ${GOOGLE_CLIENT_ID:}
+  google-client-secret: ${GOOGLE_CLIENT_SECRET:}
+  gemini-api-key: ${GEMINI_API_KEY:}
+  gemini-model: ${GEMINI_MODEL:}
+  app-base-url: ${APP_BASE_URL:http://localhost:8080}
+  frontend-origin: ${FRONTEND_ORIGIN:http://localhost:5173}
+  aws-region: ${AWS_REGION:us-east-1}
+  price-table: ${PRICE_TABLE:classpath:prices.json}
+  cost-cache-ttl-seconds: ${COST_CACHE_TTL_SECONDS:86400}
+  delivery-channel: ${DELIVERY_CHANNEL:none}
+  delivery-user-ids: ${DELIVERY_USER_IDS:}
+  slack-webhook-url: ${SLACK_WEBHOOK_URL:}
+  dev-auth-enabled: ${DEV_AUTH_ENABLED:false}
+  pilot-allowed-emails: ${PILOT_ALLOWED_EMAILS:}
+  smtp:
+    host: ${SMTP_HOST:}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    from: ${SMTP_FROM:}
+    starttls: ${SMTP_STARTTLS:true}
+  scan:
+    poll-interval-ms: ${SCAN_POLL_INTERVAL_MS:1500}
+    workers: ${SCAN_WORKERS:2}
+    region-threads: ${SCAN_REGION_THREADS:4}
+  automation:
+    dispatch-interval-ms: ${AUTOMATION_DISPATCH_INTERVAL_MS:15000}
+  delivery:
+    dispatch-interval-ms: ${DELIVERY_DISPATCH_INTERVAL_MS:30000}
+  maintenance:
+    interval-ms: ${MAINTENANCE_INTERVAL_MS:300000}
+  weekly-report:
+    day: ${WEEKLY_REPORT_DAY:0}
+    hour: ${WEEKLY_REPORT_HOUR:9}
+    minute: ${WEEKLY_REPORT_MINUTE:0}
+  workers:
+    enabled: ${WORKERS_ENABLED:true}

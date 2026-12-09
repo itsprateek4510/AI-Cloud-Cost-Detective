@@ -1,0 +1,13 @@
+target/
+*.class
+*.jar
+.idea/
+.vscode/
+*.iml
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+.DS_Store
+*.log

@@ -1,0 +1,36 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:costdetective;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        jdbc.time_zone: UTC
+  flyway:
+    enabled: false
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    deserialization:
+      fail-on-unknown-properties: true
+
+management:
+  health:
+    mail:
+      enabled: false
+
+app:
+  jwt-secret: test-only-secret-0123456789abcdef-0123456789
+  app-base-url: http://localhost:8080
+  frontend-origin: http://localhost:5173
+  dev-auth-enabled: true
+  workers:
+    enabled: false
+  scan:
+    workers: 1
+    region-threads: 1
