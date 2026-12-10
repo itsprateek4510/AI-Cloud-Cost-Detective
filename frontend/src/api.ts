@@ -1,4 +1,9 @@
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '');
+// An explicit URL wins (split deployments). Vite's dev server talks to the
+// backend on 8000; a production build is served by that same backend, so it
+// calls its own origin with no configuration.
+const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+export const API_BASE_URL = (configuredApiBaseUrl
+  || (import.meta.env.DEV ? 'http://localhost:8000' : '')).replace(/\/$/, '');
 
 export interface Account {
   id: number;

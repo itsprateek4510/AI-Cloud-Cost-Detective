@@ -37,6 +37,9 @@ public class SecurityConfig {
                         .requestMatchers("/auth/**", "/health", "/ready", "/login/**", "/oauth2/**",
                                 "/error", "/actuator/health/**", "/actuator/info",
                                 "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/docs").permitAll()
+                        // The dashboard is packaged in the jar and is the entry point, so
+                        // its files must load before anyone has a token.
+                        .requestMatchers("/", "/index.html", "/favicon.ico", "/robots.txt", "/assets/**").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .anyRequest().authenticated())
                 .oauth2Login(oauth -> oauth

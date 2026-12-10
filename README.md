@@ -23,6 +23,7 @@ All settings are environment variables bound in `AppProperties`:
 | Variable | Purpose |
 |---|---|
 | `JWT_SECRET` | Required HMAC key, at least 32 characters |
+| `DATABASE_URL` | `postgres://user:pass@host:port/db`; converted to JDBC settings at startup |
 | `JDBC_DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD` | PostgreSQL connection |
 | `APP_BASE_URL`, `FRONTEND_ORIGIN` | Public API URL and allowed browser origin |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth (optional; API still starts) |
@@ -35,7 +36,7 @@ All settings are environment variables bound in `AppProperties`:
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_STARTTLS` | Email transport |
 | `SLACK_WEBHOOK_URL` | HTTPS Slack incoming webhook (`hooks.slack.com` / `hooks.slack-gov.com`) |
 | `WEEKLY_REPORT_DAY`, `WEEKLY_REPORT_HOUR`, `WEEKLY_REPORT_MINUTE` | Legacy weekly dispatch, Monday=0, UTC |
-| `DEV_AUTH_ENABLED` | Localhost-only development login |
+| `DEV_AUTH_ENABLED` | Password-less `/auth/dev/login` (see the security note below) |
 | `PILOT_ALLOWED_EMAILS` | Optional comma-separated pilot allowlist |
 | `WORKERS_ENABLED` | Run in-process scan scheduler, automation and maintenance jobs |
 
@@ -47,6 +48,24 @@ same schema history table.
 Register `APP_BASE_URL + /auth/google/callback` as the Google OAuth redirect URI.
 The frontend opens `/auth/google/login?popup=1`; the success handler posts the
 token only to `FRONTEND_ORIGIN`.
+
+## Deploy
+
+The dashboard ships inside the jar, so the whole app is one folder, one image and
+one URL — no separate frontend host, build step or API URL to configure:
+
+```bash
+docker build -t cloudledger-cost-detective .
+docker run -p 8080:8080 -e JWT_SECRET=... -e DATABASE_URL=postgres://... \
+  -e DEV_AUTH_ENABLED=true cloudledger-cost-detective
+```
+
+Open `http://localhost:8080/` for the dashboard; the API lives on the same
+origin. On Render, commit the included `render.yaml` and let the blueprint create
+the web service and database together (one deploy).
+
+> `DEV_AUTH_ENABLED=true` issues a JWT to anyone who calls `/auth/dev/login`.
+> Enable it only for demos, and disable it once Google OAuth is configured.
 
 ## Run
 

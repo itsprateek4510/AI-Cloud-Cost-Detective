@@ -5,8 +5,10 @@ databases:
     postgresMajorVersion: "16"
 
 services:
+  # One service, one URL: the image serves the dashboard at / and the API from
+  # the same origin, so there is nothing else to deploy.
   - type: web
-    name: cost-detective-api
+    name: cost-detective
     runtime: docker
     plan: free
     region: oregon
@@ -24,7 +26,7 @@ services:
         generateValue: true
       # APP_BASE_URL falls back to RENDER_EXTERNAL_URL, so no manual edit here.
       - key: FRONTEND_ORIGIN
-        value: https://ai-cloud-cost-detective.vercel.app
+        value: https://cost-detective.onrender.com
       # Password-less local login. Required for the dashboard to have a login on
       # a public instance: anyone who finds the URL can obtain a token.
       - key: DEV_AUTH_ENABLED
