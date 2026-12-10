@@ -33,5 +33,19 @@ services:
         value: "true"
       - key: AWS_REGION
         value: us-east-1
+      # Credentials for the IAM user CloudLedgerRenderOperator (ARN in the
+      # connection). The app uses them with the AWS SDK default chain to call
+      # STS AssumeRole on the customer role. Values are entered in the Render
+      # dashboard, not in this file: never commit real keys.
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_DEFAULT_REGION
+        value: us-east-1
+      # Deliberately NOT set: AWS_SESSION_TOKEN, AWS_PROFILE, AWS_ROLE_ARN.
+      # A session token would corrupt a long-lived IAM user credential, and
+      # AWS_ROLE_ARN points at the customer role we must assume, not the
+      # other way round.
       - key: JAVA_OPTS
         value: -XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k

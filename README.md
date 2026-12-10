@@ -29,6 +29,7 @@ All settings are environment variables bound in `AppProperties`:
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth (optional; API still starts) |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Optional AI explanations |
 | `AWS_REGION` | Region for the app's own AWS identity |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Credentials for the IAM user that assumes the customer role (`AWS_ROLE_ARN`/`AWS_SESSION_TOKEN`/`AWS_PROFILE` must **not** be set) |
 | `PRICE_TABLE` | `classpath:prices.json` or a file URL with the same schema |
 | `COST_CACHE_TTL_SECONDS` | Cost Explorer cache TTL (default 86400) |
 | `DELIVERY_CHANNEL` | `none`, `email` or `slack` (legacy weekly delivery) |
@@ -44,6 +45,30 @@ The API applies Flyway migration `V1__baseline.sql` on startup. It consolidates
 the Python Alembic migrations through `0006`, so point it at a fresh database or
 a database already at that schema; do not run both migration tools against the
 same schema history table.
+
+### AWS principal (app side, not per customer)
+
+To verify a customer's role the app calls STS `AssumeRole` with its **own**
+credentials — it never uses the customer's key. Set these on the Render service:
+
+| Key | Value |
+|---|---|
+| `AWS_ACCESS_KEY_ID` | Key of IAM user `CloudLedgerRenderOperator` (in your AWS account `873851888267`) |
+| `AWS_SECRET_ACCESS_KEY` | Its secret, shown once when the key is created |
+| `AWS_REGION` / `AWS_DEFAULT_REGION` | `us-east-1` |
+
+`AWS_REGION` is already pinned in `render.yaml`. The two credential keys are
+declared there as `sync: false`, so the blueprint never overwrites values you
+enter by hand — but they still have to exist on the service, otherwise Verify
+fails with *"AWS is unavailable or the app's AWS credentials are missing"*.
+
+Add them in the Render dashboard (**Environment → Add Environment Variable**).
+They live on the service, not in the repo: `.gitignore` excludes `.env`, and
+`render.yaml` declares them as `sync: false` so a blueprint sync leaves
+the values alone. Do **not** set
+`AWS_SESSION_TOKEN` (invalid with a long-lived key), `AWS_PROFILE` (not used in
+containers), or `AWS_ROLE_ARN` (that is the *customer* role we assume, not an
+identity for us). Committing real keys is blocked by `.gitignore` (`.env`).
 
 Register `APP_BASE_URL + /auth/google/callback` as the Google OAuth redirect URI.
 The frontend opens `/auth/google/login?popup=1`; the success handler posts the
