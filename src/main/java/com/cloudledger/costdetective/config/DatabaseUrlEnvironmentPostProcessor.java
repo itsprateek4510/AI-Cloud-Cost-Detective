@@ -15,9 +15,13 @@ import java.util.Map;
 /**
  * Managed Postgres providers (Render, Railway, Heroku, Fly) hand out a single
  * DATABASE_URL of the form postgres://user:password@host:port/database, which
- * the JDBC driver cannot take as-is. When that variable is present and no
- * explicit spring.datasource.url is configured, this translates it into the
- * pieces Spring Boot expects. JDBC_DATABASE_URL keeps working unchanged.
+ * the JDBC driver cannot take as-is. This translates it into the pieces Spring
+ * Boot expects.
+ *
+ * It has to run as an {@link EnvironmentPostProcessor} that overrides
+ * application.yml, because that file always defines spring.datasource.url (with
+ * a localhost default) and is loaded before this point. An explicit
+ * JDBC_DATABASE_URL still wins over a provider-supplied DATABASE_URL.
  */
 public class DatabaseUrlEnvironmentPostProcessor implements EnvironmentPostProcessor, Ordered {
 
@@ -25,8 +29,12 @@ public class DatabaseUrlEnvironmentPostProcessor implements EnvironmentPostProce
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
+        String jdbcOverride = environment.getProperty("JDBC_DATABASE_URL");
+        if (jdbcOverride != null && !jdbcOverride.isBlank()) {
+            return;
+        }
         String raw = environment.getProperty("DATABASE_URL");
-        if (raw == null || raw.isBlank() || environment.getProperty("spring.datasource.url") != null) {
+        if (raw == null || raw.isBlank()) {
             return;
         }
         if (raw.startsWith(JDBC_PREFIX)) {

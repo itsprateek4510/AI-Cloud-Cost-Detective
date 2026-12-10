@@ -45,15 +45,32 @@ class DatabaseUrlEnvironmentPostProcessorTest {
     }
 
     @Test
-    void leavesAnExplicitJdbcUrlAlone() {
+    void overridesTheLocalhostDefaultFromApplicationYml() {
+        // application.yml always sets spring.datasource.url, so a provider URL has
+        // to win over it or the app would try to reach its own container (this is
+        // the bug that broke the first Render deploy).
         MockEnvironment environment = environment(Map.of(
-                "DATABASE_URL", "postgres://ignored:ignored@db.internal/costs",
+                "DATABASE_URL", "postgres://app_user:s3cret@db.internal/costs",
                 "spring.datasource.url", "jdbc:postgresql://localhost:5432/cost_detective"));
 
         processor.postProcessEnvironment(environment, new SpringApplication());
 
         assertThat(environment.getProperty("spring.datasource.url"))
-                .isEqualTo("jdbc:postgresql://localhost:5432/cost_detective");
+                .isEqualTo("jdbc:postgresql://db.internal:5432/costs");
+        assertThat(environment.getProperty("spring.datasource.username")).isEqualTo("app_user");
+    }
+
+    @Test
+    void leavesAnExplicitJdbcDatabaseUrlAlone() {
+        MockEnvironment environment = environment(Map.of(
+                "DATABASE_URL", "postgres://provider:provider@db.internal/costs",
+                "JDBC_DATABASE_URL", "jdbc:postgresql://explicit:5432/cost_detective"));
+
+        processor.postProcessEnvironment(environment, new SpringApplication());
+
+        // Nothing is written: application.yml resolves the explicit JDBC URL itself.
+        assertThat(environment.getProperty("spring.datasource.url")).isNull();
+        assertThat(environment.getProperty("spring.datasource.username")).isNull();
     }
 
     @Test
